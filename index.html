@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#D96B27" id="metaThemeColor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="БуквоДжем">
+  <title>БуквоДжем — Блокнот v2</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      --bg: #F6F1E9;
+      --bg-elevated: #FFFDF9;
+      --bg-subtle: #EDE5D8;
+      --border: #DFD4C4;
+      --text: #1F2430;
+      --text-muted: #646D7E;
+      --accent: #D96B27;
+      --accent-soft: #FBE9DC;
+      --accent-strong: #B85417;
+      --green: #0F9D6D;
+      --green-soft: #DFF7EE;
+      --red: #DC3F4A;
+      --red-soft: #FDE7E9;
+      --amber: #C97A00;
+      --amber-soft: #FEF3DC;
+      --joker-bg: #1E2533;
+      --joker-text: #F8FAFC;
+      --shadow-sm: 0 2px 6px rgba(31, 36, 48, 0.06);
+      --shadow-md: 0 6px 20px rgba(31, 36, 48, 0.12);
+      --radius: 16px;
+      --radius-sm: 11px;
+      --header-h: 58px;
+      --nav-h: 64px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #11151E;
+      --bg-elevated: #19202D;
+      --bg-subtle: #232C3D;
+      --border: #313D52;
+      --text: #F2F5F9;
+      --text-muted: #98A4B8;
+      --accent: #F0823E;
+      --accent-soft: rgba(240, 130, 62, 0.16);
+      --accent-strong: #FF9A59;
+      --green: #22C58B;
+      --green-soft: rgba(34, 197, 139, 0.16);
+      --red: #F25F69;
+      --red-soft: rgba(242, 95, 105, 0.17);
+      --amber: #F5B041;
+      --amber-soft: rgba(245, 176, 65, 0.16);
+      --joker-bg: #0A0D14;
+      --joker-text: #FFE082;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+    }
+
+    /* ---------- Header ---------- */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top) 12px 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--joker-bg);
+      color: #FFFBF5;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .save-pill:active { transform: scale(0.96); }
+    .save-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+    .save-pill.ok {
+      border-color: rgba(15, 157, 109, 0.35);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .save-pill.warn {
+      border-color: rgba(201, 122, 0, 0.45);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .save-pill.warn .dot { background: var(--amber); }
+    .save-pill.saving .dot {
+      background: var(--accent);
+      animation: pulse 0.7s infinite alternate;
+    }
+    @keyframes pulse {
+      from { opacity: 0.4; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1.2); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 17px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .icon-btn:active { background: var(--bg-subtle); }
+    .icon-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ---------- Warning Banner ---------- */
+    .env-banner {
+      max-width: 680px;
+      margin: 10px auto 0;
+      padding: 0 12px;
+    }
+    .env-banner-inner {
+      background: var(--amber-soft);
+      border: 1px solid rgba(201, 122, 0, 0.38);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 12.5px;
+      line-height: 1.38;
+    }
+    .env-banner-inner strong { color: var(--amber); }
+    .env-banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* ---------- Container & Tabs ---------- */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Card Panels ---------- */
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 13px;
+      cursor: pointer;
+      min-height: 40px;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: rgba(220, 63, 74, 0.35);
+      color: var(--red);
+    }
+    .btn-sm {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+    .btn-full { width: 100%; }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ---------- Inputs ---------- */
+    input[type="text"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* ---------- Card Slots Strip ---------- */
+    .slots-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+    }
+    .slots-strip::-webkit-scrollbar { display: none; }
+
+    .slot-card {
+      flex: 0 0 64px;
+      height: 76px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .slot-card:active { transform: scale(0.95); }
+    .slot-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .slot-card.confirmed {
+      border-color: var(--green);
+    }
+    .slot-card.confirmed.active {
+      background: var(--green-soft);
+    }
+    .slot-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+    .slot-letter {
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text);
+    }
+    .slot-letter.empty {
+      color: var(--text-muted);
+      opacity: 0.5;
+    }
+    .slot-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--bg-elevated);
+    }
+    .slot-cand-count {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+    .slot-add {
+      flex: 0 0 54px;
+      height: 76px;
+      border-radius: 14px;
+      border: 2px dashed var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .slot-add span {
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* ---------- Guess Row ---------- */
+    .guess-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .guess-tile {
+      width: 48px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .guess-tile.confirmed {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .guess-meta {
+      flex: 1;
+      min-width: 150px;
+    }
+    .guess-meta-title {
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .guess-meta-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Candidate Chips ---------- */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chip.cand {
+      background: var(--amber-soft);
+      border-color: rgba(201, 122, 0, 0.45);
+      color: var(--amber);
+    }
+    .chip.cand.selected {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .chip.green {
+      background: var(--green-soft);
+      border-color: rgba(15, 157, 109, 0.4);
+      color: var(--green);
+    }
+    .chip.red {
+      background: var(--red-soft);
+      border-color: rgba(220, 63, 74, 0.4);
+      color: var(--red);
+    }
+    .chip.accent {
+      background: var(--accent-soft);
+      border-color: rgba(217, 107, 39, 0.4);
+      color: var(--accent);
+    }
+
+    /* ---------- Alphabet Grid ---------- */
+    .alpha-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .alpha-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: inline-block;
+    }
+    .legend-dot.cand { background: var(--amber-soft); border-color: var(--amber); }
+    .legend-dot.excl { background: var(--bg-subtle); opacity: 0.55; position: relative; }
+
+    .alpha-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 480px) {
+      .alpha-grid { grid-template-columns: repeat(9, 1fr); }
+    }
+    .alpha-key {
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+    }
+    .alpha-key:active { transform: scale(0.92); }
+    .alpha-key.cand {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+      box-shadow: inset 0 0 0 1px rgba(201, 122, 0, 0.25);
+    }
+    .alpha-key.excl {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: transparent;
+      opacity: 0.36;
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+    .alpha-key.guessed::after {
+      content: "✓";
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      font-size: 9px;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    /* ---------- Clues / Pattern Tiles ---------- */
+    .pattern-input {
+      font-size: 21px !important;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .pattern-toolbar {
+      display: grid;
+      grid-template-columns: 1.2fr 1.1fr 0.9fr 0.9fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tiles-preview {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 14px 0 8px;
+      min-height: 58px;
+      align-items: center;
+    }
+    .tile-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .tile-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .tile-box {
+      width: 40px;
+      height: 46px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      font-weight: 900;
+      box-shadow: var(--shadow-sm);
+    }
+    .tile-box.mine {
+      background: var(--accent);
+      border-color: var(--accent-strong);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(217, 107, 39, 0.35);
+    }
+    .tile-box.joker {
+      background: var(--joker-bg);
+      border-color: var(--joker-bg);
+      color: var(--joker-text);
+    }
+
+    .tile-sm-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .tile-sm-num {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+    .tile-sm {
+      width: 29px;
+      height: 33px;
+      border-radius: 7px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .tile-sm.mine {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .tile-sm.joker {
+      background: var(--joker-bg);
+      border-color: var(--joker-bg);
+      color: var(--joker-text);
+    }
+
+    /* ---------- Counters ---------- */
+    .counters-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .counter-box {
+      border-radius: 13px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .counter-box.green { background: var(--green-soft); border-color: rgba(15, 157, 109, 0.35); }
+    .counter-box.red { background: var(--red-soft); border-color: rgba(220, 63, 74, 0.35); }
+    .counter-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .counter-box.green .counter-label { color: var(--green); }
+    .counter-box.red .counter-label { color: var(--red); }
+    .counter-ctrl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .counter-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 19px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .counter-val {
+      font-size: 24px;
+      font-weight: 900;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    /* ---------- Clue List ---------- */
+    .clue-item {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--bg);
+      padding: 11px;
+      margin-bottom: 9px;
+    }
+    .clue-item:last-child { margin-bottom: 0; }
+    .clue-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .clue-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .clue-words {
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .clue-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      padding: 18px 8px;
+    }
+
+    /* ---------- Final Anagram Tab ---------- */
+    .final-board {
+      min-height: 78px;
+      border: 2px dashed var(--accent);
+      border-radius: 15px;
+      background: var(--bg);
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pool-board {
+      min-height: 68px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--bg);
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .anagram-tile {
+      min-width: 48px;
+      height: 56px;
+      padding: 0 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease;
+    }
+    .anagram-tile:active { transform: scale(0.93); }
+    .anagram-tile .ch {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .anagram-tile .src {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .anagram-tile.confirmed { border-color: var(--green); }
+    .anagram-tile.joker {
+      background: var(--joker-bg);
+      border-color: var(--joker-bg);
+      color: var(--joker-text);
+    }
+    .anagram-tile.joker .src { color: rgba(255, 224, 130, 0.75); }
+    .anagram-tile.extra { border-color: var(--accent); }
+    .anagram-tile.unknown { border-style: dashed; opacity: 0.75; }
+    .anagram-tile { position: relative; }
+    .tile-rm {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      border: 2px solid var(--bg-elevated);
+      font-size: 11px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .saved-word-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg);
+      margin-bottom: 6px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    /* ---------- Bottom Navigation ---------- */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      height: var(--nav-h);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-btn .ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 44px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--accent);
+    }
+
+    /* ---------- Modals / Sheets ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 20, 30, 0.56);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeBg 0.16s ease; }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    @keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+    @media (min-width: 600px) {
+      .modal-sheet { border-radius: 20px; padding: 20px; }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .modal-section {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg);
+      padding: 12px;
+      margin-bottom: 11px;
+    }
+    .modal-section h4 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .modal-section p, .modal-section li {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 4px 0;
+    }
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      word-break: break-all;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      max-height: 82px;
+      overflow-y: auto;
+      color: var(--text);
+      margin: 6px 0 8px;
+    }
+    .archive-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      margin-top: 6px;
+      font-size: 12.5px;
+    }
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11.5px;
+    }
+    .diag-item {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .ok-txt { color: var(--green); font-weight: 800; }
+    .warn-txt { color: var(--amber); font-weight: 800; }
+    .bad-txt { color: var(--red); font-weight: 800; }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+      transform: translateX(-50%) translateY(16px);
+      z-index: 200;
+      background: #1E2533;
+      color: #FFFBF5;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted { color: var(--text-muted); font-size: 12.5px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .seg-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .seg-btn.active-green { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .seg-btn.active-red { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .seg-btn.active-none { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">Б</div>
+        <div class="brand-title">БуквоДжем</div>
+      </div>
+
+      <button class="save-pill ok" id="savePill" title="Сохранение и отправка">
+        <span class="dot"></span>
+        <span id="savePillText">Сохранено</span>
+      </button>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btnShare" title="Сохранить / Telegram">📤</button>
+        <button class="icon-btn" id="btnWake" title="Не гасить экран">💡</button>
+        <button class="icon-btn" id="btnTheme" title="Сменить тему">🌙</button>
+        <button class="icon-btn" id="btnNewGame" title="Новая партия">↺</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Environment Warning Banner (shown only on file://, content://, or broken storage) -->
+  <div class="env-banner hidden" id="envBanner">
+    <div class="env-banner-inner">
+      <div style="font-size:17px;line-height:1.1;">⚠️</div>
+      <div style="flex:1;">
+        <strong id="envBannerTitle">Локальный режим</strong>:
+        <span id="envBannerText">Chrome может очищать хранилище при закрытии локального файла. Данные дублируются в ссылку страницы — перед закрытием сохраните код в Telegram или откройте приложение по HTTPS-ссылке.</span>
+        <div class="env-banner-actions">
+          <button class="btn btn-sm btn-primary" id="btnBannerSave">Сохранить / Telegram</button>
+          <button class="btn btn-sm" id="btnBannerHide">Понятно</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- TAB 1: CARDS -->
+    <section class="tab-pane active" id="tab-cards">
+      <div class="slots-strip" id="slotsStrip"></div>
+
+      <div class="panel">
+        <div class="guess-bar">
+          <div class="guess-tile" id="activeGuessTile">?</div>
+          <div class="guess-meta">
+            <div class="guess-meta-title" id="activeCardTitle">Карта 1</div>
+            <div class="guess-meta-sub" id="activeCardSub">Отмечайте кандидатов или нажмите ✓</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" id="btnConfirmCard">✓ Угадана</button>
+            <button class="btn btn-sm btn-danger hidden" id="btnDeleteBonus" title="Удалить бонусную карту">🗑</button>
+          </div>
+        </div>
+
+        <div class="mt-12" id="candidateChipsSection">
+          <div class="flex-between mb-8">
+            <span class="field-label" style="margin:0;">Кандидаты (нажмите, чтобы выбрать букву):</span>
+            <button class="btn btn-sm" id="btnClearCardMarks">Сбросить сетку</button>
+          </div>
+          <div class="chips-wrap" id="candidateChips"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Буквы (1 тап: обычная → ? → ×)</h3>
+          <span class="muted" id="alphaStats"></span>
+        </div>
+        <div class="alpha-legend">
+          <span><i class="legend-dot"></i> Обычная</span>
+          <span><i class="legend-dot cand"></i> Кандидат (?)</span>
+          <span><i class="legend-dot excl"></i> Исключена (×)</span>
+        </div>
+        <div class="alpha-grid" id="alphaGrid"></div>
+      </div>
+
+      <div class="panel">
+        <label class="field-label" for="cardNoteInput">Заметки к этой карте</label>
+        <textarea id="cardNoteInput" placeholder="Например: скорее всего согласная, была на 1-м месте..."></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title" id="cardCluesTitle">Подсказки для этой карты</h3>
+          <button class="btn btn-sm btn-primary" id="btnQuickAddClue">+ Подсказка</button>
+        </div>
+        <div id="cardCluesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CLUES -->
+    <section class="tab-pane" id="tab-clues">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Фишки подсказок</h3>
+          <span class="muted">Общий запас команды</span>
+        </div>
+        <div class="counters-row">
+          <div class="counter-box green">
+            <div class="counter-label">Зелёные</div>
+            <div class="counter-ctrl">
+              <button class="counter-btn" data-chip="green" data-delta="-1">−</button>
+              <span class="counter-val" id="greenChipVal">5</span>
+              <button class="counter-btn" data-chip="green" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="counter-box red">
+            <div class="counter-label">Красные</div>
+            <div class="counter-ctrl">
+              <button class="counter-btn" data-chip="red" data-delta="-1">−</button>
+              <span class="counter-val" id="redChipVal">6</span>
+              <button class="counter-btn" data-chip="red" data-delta="1">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title" id="clueFormTitle">Новая подсказка</h3>
+          <button class="btn btn-sm hidden" id="btnCancelEditClue">Отмена</button>
+        </div>
+
+        <label class="field-label" for="cluePatternInput">Шаблон слова (жетоны 1, 2, 3...)</label>
+        <input type="text" class="pattern-input" id="cluePatternInput" placeholder="_ИЛА" autocomplete="off" autocorrect="off" autocapitalize="characters">
+
+        <div class="pattern-toolbar">
+          <button class="btn btn-sm btn-primary" type="button" id="btnInsertMine">_ Моя</button>
+          <button class="btn btn-sm" type="button" id="btnInsertJoker" style="background:var(--joker-bg);color:var(--joker-text);border-color:var(--joker-bg);">* Джокер</button>
+          <button class="btn btn-sm" type="button" id="btnPatternBack">⌫</button>
+          <button class="btn btn-sm" type="button" id="btnPatternClear">Очистить</button>
+        </div>
+
+        <div class="tiles-preview" id="patternPreview"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" class="mt-8">
+          <div>
+            <label class="field-label" for="clueCardSelect">Моя карта</label>
+            <select id="clueCardSelect"></select>
+          </div>
+          <div>
+            <label class="field-label" for="clueAuthorInput">Кто дал (необяз.)</label>
+            <input type="text" id="clueAuthorInput" placeholder="Имя">
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <label class="field-label" for="clueWordsInput">Ваши варианты слов (через запятую или пробел)</label>
+          <input type="text" id="clueWordsInput" placeholder="сила, пила, мила" autocomplete="off">
+          <div id="clueExtractBox" class="mt-8 hidden"></div>
+        </div>
+
+        <div class="mt-8">
+          <span class="field-label">Какую фишку потратили:</span>
+          <div class="seg-row" id="clueChipSelector">
+            <button type="button" class="seg-btn active-green" data-val="green">Зелёная −1</button>
+            <button type="button" class="seg-btn" data-val="red">Красная −1</button>
+            <button type="button" class="seg-btn" data-val="none">Без списания</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full mt-12" id="btnSaveClue">Добавить подсказку</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">История подсказок</h3>
+          <span class="muted" id="clueCountLabel">0 шт.</span>
+        </div>
+        <div id="allCluesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FINAL -->
+    <section class="tab-pane" id="tab-final">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Сборка финального слова</h3>
+          <span class="muted" id="finalWordLen">0 букв</span>
+        </div>
+
+        <div class="final-board" id="finalPlacedBoard"></div>
+
+        <div class="btn-row mb-8">
+          <button class="btn btn-green" style="flex:1;" id="btnSaveFinalWord">Сохранить вариант</button>
+          <button class="btn" id="btnClearFinalBoard">Вернуть все</button>
+        </div>
+
+        <div class="panel-header mt-12">
+          <h3 class="panel-title">Ваши буквы (тапните, чтобы добавить)</h3>
+          <button class="btn btn-sm" id="btnShufflePool">🔀 Перемешать</button>
+        </div>
+
+        <div class="pool-board" id="finalPoolBoard"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-sm" id="btnAddJokerExtra" style="background:var(--joker-bg);color:var(--joker-text);border-color:var(--joker-bg);">+ Джокер *</button>
+          <button class="btn btn-sm" id="btnAddBonusExtra">+ Бонусная буква</button>
+        </div>
+        <p class="muted mt-8" style="margin-bottom:0;">Если на карте ещё стоит «?», нажмите на неё — можно быстро подставить букву из кандидатов.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Сохранённые варианты слов</h3>
+          <span class="muted" id="savedWordsCount">0</span>
+        </div>
+        <div id="savedWordsList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="cards">
+        <span class="ico">🃏</span>
+        <span>Карты</span>
+      </button>
+      <button class="nav-btn" data-tab="clues">
+        <span class="ico">💡</span>
+        <span>Подсказки</span>
+      </button>
+      <button class="nav-btn" data-tab="final">
+        <span class="ico">🔤</span>
+        <span>Финал</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: Save / Sync / Telegram -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Сохранение и Telegram</h3>
+        <button class="icon-btn" data-close="shareModal">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <h4>Состояние автосохранения</h4>
+        <div class="diag-grid" id="storageDiagGrid"></div>
+        <p id="storageDiagHint" class="mt-8" style="margin-bottom:0;"></p>
+      </div>
+
+      <div class="modal-section">
+        <h4>📤 Отправить партию в Telegram / сохранить копию</h4>
+        <p>Компактный код содержит все карты, отметки, заметки, подсказки, фишки и варианты слов.</p>
+        <div class="code-box" id="shareCodePreview"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" style="flex:1;" id="btnShareTelegram">Отправить в Telegram</button>
+          <button class="btn" id="btnCopyCode">Копировать код</button>
+        </div>
+        <div class="btn-row mt-8">
+          <button class="btn btn-sm hidden" id="btnCopyStateLink" style="flex:1;">Копировать ссылку с партией</button>
+          <button class="btn btn-sm hidden" id="btnShareCleanLink" style="flex:1;">Отправить пустое приложение</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>📥 Восстановить партию из кода или ссылки</h4>
+        <textarea id="importCodeInput" rows="2" placeholder="Вставьте код BJ1:/BJ2:, ссылку или всё сообщение из Telegram..."></textarea>
+        <div class="btn-row mt-8">
+          <button class="btn btn-green" style="flex:1;" id="btnImportCode">Восстановить</button>
+          <button class="btn btn-sm" id="btnPasteClipboard">Вставить</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>💾 Файл резервной копии (.json)</h4>
+        <div class="btn-row">
+          <button class="btn" style="flex:1;" id="btnExportJson">Скачать .json</button>
+          <label class="btn" style="flex:1;margin:0;">
+            Загрузить .json
+            <input type="file" id="importJsonFile" accept=".json,application/json,text/plain" style="display:none;">
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="flex-between">
+          <h4 style="margin:0;">🗂 Архив партий на устройстве</h4>
+          <button class="btn btn-sm btn-primary" id="btnSaveArchive">+ Снимок</button>
+        </div>
+        <div id="archiveList" class="mt-8"></div>
+      </div>
+
+      <div class="modal-section" style="margin-bottom:0;">
+        <h4>📲 Как удобно делиться и установить на Android</h4>
+        <ul style="padding-left:18px;margin:4px 0 0;">
+          <li><strong>Без хостинга:</strong> отправьте файл <code>bukvodjem-v2.html</code> в Telegram. При открытии из Telegram Chrome может сбрасывать локальные данные — в этом случае сохраняйте код партии в «Избранное».</li>
+          <li><strong>Лучший вариант (HTTPS):</strong> выложите папку из архива <code>bukvodjem-pwa.zip</code> на бесплатный GitHub Pages, Cloudflare Pages или Netlify Drop. Тогда ссылка открывается в один тап прямо из Telegram, данные не слетают, а в меню Chrome ⋮ появится «Установить приложение» (работает офлайн).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: New Game -->
+  <div class="modal-backdrop" id="newGameModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Новая партия</h3>
+        <button class="icon-btn" data-close="newGameModal">✕</button>
+      </div>
+      <div class="modal-section">
+        <label class="field-label" for="newGameTitle">Название партии (необязательно)</label>
+        <input type="text" id="newGameTitle" placeholder="Например: Суббота вечер">
+
+        <label class="field-label mt-12">Количество стартовых карт (букв в слове):</label>
+        <div class="seg-row" id="newGameCountRow">
+          <button type="button" class="seg-btn" data-count="4">4 карты</button>
+          <button type="button" class="seg-btn active-none" data-count="5">5 карт</button>
+          <button type="button" class="seg-btn" data-count="6">6 карт</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" class="mt-12">
+          <div>
+            <label class="field-label" for="newGreenChips">Зелёные фишки</label>
+            <input type="text" inputmode="numeric" id="newGreenChips" value="5">
+          </div>
+          <div>
+            <label class="field-label" for="newRedChips">Красные фишки</label>
+            <input type="text" inputmode="numeric" id="newRedChips" value="6">
+          </div>
+        </div>
+
+        <label class="check-row mt-12">
+          <input type="checkbox" id="chkArchiveBeforeNew" checked>
+          Сохранить текущую партию в архив
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" style="flex:1;" data-close="newGameModal">Отмена</button>
+        <button class="btn btn-danger" style="flex:1;" id="btnConfirmNewGame">Начать заново</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Pick Letter (for Final tab or Extra Bonus letter) -->
+  <div class="modal-backdrop" id="pickLetterModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="pickLetterTitle">Выберите букву</h3>
+        <button class="icon-btn" data-close="pickLetterModal">✕</button>
+      </div>
+      <div id="pickLetterCandidates" class="mb-8"></div>
+      <div class="alpha-grid" id="pickLetterGrid"></div>
+      <div class="btn-row mt-12">
+        <button class="btn btn-danger hidden" id="btnPickLetterClear" style="flex:1;">Убрать букву</button>
+        <button class="btn" data-close="pickLetterModal" style="flex:1;">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Incoming Shared Link Confirmation -->
+  <div class="modal-backdrop" id="incomingModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Открыта сохранённая партия</h3>
+        <button class="icon-btn" data-close="incomingModal">✕</button>
+      </div>
+      <div class="modal-section">
+        <p id="incomingInfo" style="color:var(--text);font-weight:700;margin:0;"></p>
+        <p class="mt-8" style="margin-bottom:0;">Текущая партия на устройстве будет сохранена в архив перед загрузкой.</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn" style="flex:1;" id="btnIncomingSkip">Оставить мою</button>
+        <button class="btn btn-primary" style="flex:1;" id="btnIncomingLoad">Загрузить эту</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const IS_PWA_BUNDLE = true;
+    const ALPHABET = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".split("");
+    const DB_NAME = "bukvodjem_v2_db";
+    const DB_STORE = "kv";
+    const LS_KEY = "bukvodjem_v2_state";
+    const LS_ARCH_KEY = "bukvodjem_v2_archives";
+    const LS_PREFS_KEY = "bukvodjem_v2_prefs";
+    const MAX_HASH_LEN = 12000;
+
+    // Storage diagnostics
+    const env = {
+      protocol: String(location.protocol || ""),
+      inIframe: (() => { try { return window.self !== window.top; } catch (_) { return true; } })(),
+      isStandalone: (() => {
+        try {
+          return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+        } catch (_) { return false; }
+      })(),
+      lsOk: false,
+      idbOk: false,
+      hashOk: false,
+      persistGranted: false
+    };
+    env.isHttps = env.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    env.isLocalFile = env.protocol === "file:" || env.protocol === "content:" || env.protocol === "blob:" || env.protocol === "data:";
+
+    // Runtime UI state
+    let state = null;
+    let prefs = { theme: "light", hideStorageBanner: false };
+    let archives = [];
+    let editingClueId = null;
+    let clueChipChoice = "green";
+    let wakeLock = null;
+    let saveTimer = null;
+    let idbHandle = null;
+    let pendingIncoming = null;
+    let newGameCardCount = 5;
+    let pickLetterCallback = null;
+    let poolOrderIds = []; // ephemeral shuffle order for final tab
+
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function buzz(ms = 10) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg, ms = 2200) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    function formatTime(ts) {
+      try {
+        const d = new Date(ts);
+        return d.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      } catch (_) { return ""; }
+    }
+
+    function defaultState(cardCount = 5, green = 5, red = 6, title = "") {
+      const cards = [];
+      for (let i = 1; i <= cardCount; i++) {
+        cards.push({ id: uid("c"), label: String(i), isBonus: false, guess: "", confirmed: false, note: "", marks: {} });
+      }
+      return {
+        v: 2,
+        updatedAt: Date.now(),
+        gameTitle: title || "",
+        activeCard: 0,
+        cards,
+        clues: [],
+        chips: { green: Math.max(0, green), red: Math.max(0, red) },
+        final: { placed: [], extras: [], savedWords: [] }
+      };
+    }
+
+    function sanitizeState(raw) {
+      if (!raw || typeof raw !== "object" || !Array.isArray(raw.cards) || raw.cards.length === 0) {
+        return null;
+      }
+      const cards = raw.cards.map((c, idx) => ({
+        id: String(c.id || ("c" + (idx + 1))),
+        label: String(c.label || (c.isBonus ? "Б" + (idx + 1) : (idx + 1))),
+        isBonus: !!c.isBonus,
+        guess: String(c.guess || "").toUpperCase().slice(0, 2),
+        confirmed: !!c.confirmed,
+        note: String(c.note || ""),
+        marks: (c.marks && typeof c.marks === "object") ? { ...c.marks } : {}
+      }));
+      const cardIds = new Set(cards.map(c => c.id));
+      const clues = Array.isArray(raw.clues) ? raw.clues.map((q, idx) => ({
+        id: String(q.id || ("cl" + idx)),
+        pattern: String(q.pattern || "").toUpperCase(),
+        cardId: q.cardId && cardIds.has(String(q.cardId)) ? String(q.cardId) : "",
+        words: String(q.words || ""),
+        chip: (q.chip === "green" || q.chip === "red" || q.chip === "none") ? q.chip : "none",
+        author: String(q.author || ""),
+        ts: Number(q.ts) || Date.now()
+      })) : [];
+      const activeCard = Math.min(Math.max(0, Number(raw.activeCard) || 0), cards.length - 1);
+      const chips = {
+        green: Math.max(0, Number(raw.chips?.green ?? 5)),
+        red: Math.max(0, Number(raw.chips?.red ?? 6))
+      };
+      const fin = raw.final && typeof raw.final === "object" ? raw.final : {};
+      const extras = Array.isArray(fin.extras) ? fin.extras.map((x, idx) => ({
+        id: String(x.id || ("ex" + idx)),
+        char: String(x.char || "*").toUpperCase().slice(0, 2),
+        isJoker: !!x.isJoker
+      })) : [];
+      const validTokens = new Set([
+        ...cards.map(c => "card:" + c.id),
+        ...extras.map(x => "extra:" + x.id)
+      ]);
+      const placed = Array.isArray(fin.placed) ? fin.placed.map(String).filter(id => validTokens.has(id)) : [];
+      const savedWords = Array.isArray(fin.savedWords) ? fin.savedWords.map(String).filter(Boolean).slice(0, 30) : [];
+      return {
+        v: 2,
+        updatedAt: Number(raw.updatedAt) || Date.now(),
+        gameTitle: String(raw.gameTitle || ""),
+        activeCard,
+        cards,
+        clues,
+        chips,
+        final: { placed, extras, savedWords }
+      };
+    }
+
+    // ---------- Compact Encoding for URL Hash & Telegram ----------
+    function packState(s) {
+      return {
+        v: 2,
+        u: s.updatedAt,
+        t: s.gameTitle || "",
+        a: s.activeCard,
+        gr: s.chips.green,
+        rd: s.chips.red,
+        c: s.cards.map(c => {
+          const cand = [];
+          const excl = [];
+          for (const ch of ALPHABET) {
+            if (c.marks[ch] === 1) cand.push(ch);
+            else if (c.marks[ch] === 2) excl.push(ch);
+          }
+          const arr = [c.id, c.label, c.isBonus ? 1 : 0, c.guess, c.confirmed ? 1 : 0, c.note, cand.join(""), excl.join("")];
+          return arr;
+        }),
+        q: s.clues.map(q => [q.id, q.pattern, q.cardId, q.words, q.chip === "green" ? 1 : (q.chip === "red" ? 2 : 0), q.author, q.ts]),
+        fp: s.final.placed,
+        fx: s.final.extras.map(x => [x.id, x.char, x.isJoker ? 1 : 0]),
+        fw: s.final.savedWords
+      };
+    }
+
+    function unpackState(obj) {
+      if (!obj || typeof obj !== "object") return null;
+      if (Array.isArray(obj.cards)) return sanitizeState(obj); // plain JSON backup
+      if (!Array.isArray(obj.c)) return null;
+      const cards = obj.c.map((arr, idx) => {
+        const marks = {};
+        for (const ch of String(arr[6] || "")) marks[ch] = 1;
+        for (const ch of String(arr[7] || "")) marks[ch] = 2;
+        return {
+          id: String(arr[0] || ("c" + idx)),
+          label: String(arr[1] || (idx + 1)),
+          isBonus: !!arr[2],
+          guess: String(arr[3] || ""),
+          confirmed: !!arr[4],
+          note: String(arr[5] || ""),
+          marks
+        };
+      });
+      const clues = Array.isArray(obj.q) ? obj.q.map((arr, idx) => ({
+        id: String(arr[0] || ("cl" + idx)),
+        pattern: String(arr[1] || ""),
+        cardId: String(arr[2] || ""),
+        words: String(arr[3] || ""),
+        chip: arr[4] === 1 ? "green" : (arr[4] === 2 ? "red" : "none"),
+        author: String(arr[5] || ""),
+        ts: Number(arr[6]) || Date.now()
+      })) : [];
+      const extras = Array.isArray(obj.fx) ? obj.fx.map((arr, idx) => ({
+        id: String(arr[0] || ("ex" + idx)),
+        char: String(arr[1] || "*"),
+        isJoker: !!arr[2]
+      })) : [];
+      return sanitizeState({
+        v: 2,
+        updatedAt: Number(obj.u) || Date.now(),
+        gameTitle: String(obj.t || ""),
+        activeCard: Number(obj.a) || 0,
+        chips: { green: Number(obj.gr ?? 5), red: Number(obj.rd ?? 6) },
+        cards,
+        clues,
+        final: {
+          placed: Array.isArray(obj.fp) ? obj.fp : [],
+          extras,
+          savedWords: Array.isArray(obj.fw) ? obj.fw : []
+        }
+      });
+    }
+
+    function bytesToB64Url(bytes) {
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function b64UrlToBytes(b64u) {
+      let s = b64u.replace(/-/g, "+").replace(/_/g, "/");
+      while (s.length % 4) s += "=";
+      const bin = atob(s);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function encodePlainSync(s) {
+      const json = JSON.stringify(packState(s));
+      const bytes = new TextEncoder().encode(json);
+      return "BJ1:" + bytesToB64Url(bytes);
+    }
+
+    async function encodeCompact(s) {
+      const json = JSON.stringify(packState(s));
+      const plainBytes = new TextEncoder().encode(json);
+      if (typeof CompressionStream !== "undefined") {
+        try {
+          const cs = new CompressionStream("deflate-raw");
+          const writer = cs.writable.getWriter();
+          writer.write(plainBytes);
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          const plainCode = "BJ1:" + bytesToB64Url(plainBytes);
+          const comp = "BJ2:" + bytesToB64Url(new Uint8Array(buf));
+          return comp.length < plainCode.length ? comp : plainCode;
+        } catch (_) {}
+      }
+      return "BJ1:" + bytesToB64Url(plainBytes);
+    }
+
+    async function decodeCodeString(input) {
+      const txt = String(input || "").trim();
+      if (!txt) return null;
+
+      // Try plain JSON first
+      if (txt.startsWith("{")) {
+        try { return unpackState(JSON.parse(txt)); } catch (_) {}
+      }
+
+      // Extract BJ2:... or BJ1:... even from full Telegram message or URL hash
+      let token = null;
+      const mHash = txt.match(/#(?:bj|share)=(BJ[12]:[A-Za-z0-9_-]+)/);
+      if (mHash) token = mHash[1];
+      if (!token) {
+        const mCode = txt.match(/(BJ[12]:[A-Za-z0-9_-]+)/);
+        if (mCode) token = mCode[1];
+      }
+      if (!token) {
+        // Legacy URL hash without prefix
+        const mRaw = txt.match(/#(?:bj|share)=([A-Za-z0-9_-]{12,})/);
+        if (mRaw) token = "BJ1:" + mRaw[1];
+      }
+      if (!token) return null;
+
+      try {
+        if (token.startsWith("BJ2:")) {
+          if (typeof DecompressionStream === "undefined") return null;
+          const bytes = b64UrlToBytes(token.slice(4));
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(bytes);
+          writer.close();
+          const json = await new Response(ds.readable).text();
+          return unpackState(JSON.parse(json));
+        } else {
+          const bytes = b64UrlToBytes(token.slice(4));
+          const json = new TextDecoder().decode(bytes);
+          return unpackState(JSON.parse(json));
+        }
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // ---------- Multi-Layer Storage Engine ----------
+    function probeLocalStorage() {
+      try {
+        const testKey = "__bj_probe__";
+        localStorage.setItem(testKey, "1");
+        const val = localStorage.getItem(testKey);
+        localStorage.removeItem(testKey);
+        env.lsOk = (val === "1");
+      } catch (_) {
+        env.lsOk = false;
+      }
+    }
+
+    function openIDB() {
+      return new Promise((resolve) => {
+        if (typeof indexedDB === "undefined") {
+          env.idbOk = false;
+          return resolve(null);
+        }
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) { settled = true; env.idbOk = false; resolve(null); }
+        }, 1200);
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+          };
+          req.onsuccess = (e) => {
+            clearTimeout(timer);
+            if (settled) return;
+            settled = true;
+            idbHandle = e.target.result;
+            env.idbOk = true;
+            resolve(idbHandle);
+          };
+          req.onerror = () => {
+            clearTimeout(timer);
+            if (!settled) { settled = true; env.idbOk = false; resolve(null); }
+          };
+          req.onblocked = () => {
+            clearTimeout(timer);
+            if (!settled) { settled = true; env.idbOk = false; resolve(null); }
+          };
+        } catch (_) {
+          clearTimeout(timer);
+          if (!settled) { settled = true; env.idbOk = false; resolve(null); }
+        }
+      });
+    }
+
+    function idbGet(key) {
+      return new Promise((resolve) => {
+        if (!idbHandle) return resolve(null);
+        try {
+          const tx = idbHandle.transaction(DB_STORE, "readonly");
+          const req = tx.objectStore(DB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    function idbSet(key, val) {
+      return new Promise((resolve) => {
+        if (!idbHandle) return resolve(false);
+        try {
+          const tx = idbHandle.transaction(DB_STORE, "readwrite");
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.objectStore(DB_STORE).put(val, key);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    function updateUrlHashSync(s) {
+      try {
+        const encoded = encodePlainSync(s);
+        if (encoded.length <= MAX_HASH_LEN) {
+          history.replaceState(null, "", "#bj=" + encoded);
+          env.hashOk = true;
+        }
+      } catch (_) {
+        env.hashOk = false;
+      }
+    }
+
+    function savePrefs() {
+      if (env.lsOk) {
+        try { localStorage.setItem(LS_PREFS_KEY, JSON.stringify(prefs)); } catch (_) {}
+      }
+      idbSet("prefs", prefs);
+    }
+
+    function saveArchives() {
+      if (env.lsOk) {
+        try { localStorage.setItem(LS_ARCH_KEY, JSON.stringify(archives)); } catch (_) {}
+      }
+      idbSet("archives", archives);
+    }
+
+    function setSavePill(mode) {
+      const pill = $("savePill");
+      const txt = $("savePillText");
+      pill.classList.remove("ok", "warn", "saving");
+      const durable = env.isHttps && !env.inIframe && (env.idbOk || env.lsOk);
+      if (mode === "saving") {
+        pill.classList.add("saving");
+        txt.textContent = "Сохраняю...";
+      } else if (durable) {
+        pill.classList.add("ok");
+        txt.textContent = "Сохранено";
+      } else if (env.idbOk || env.lsOk || env.hashOk) {
+        pill.classList.add("warn");
+        txt.textContent = "Локально*";
+      } else {
+        pill.classList.add("warn");
+        txt.textContent = "Нет памяти";
+      }
+    }
+
+    async function persistNow() {
+      if (!state) return;
+      clearTimeout(saveTimer);
+      setSavePill("saving");
+
+      // Sync layers: localStorage + URL hash + IndexedDB
+      if (env.lsOk) {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+      updateUrlHashSync(state);
+      const idbSaved = await idbSet("state", state);
+      if (idbSaved) env.idbOk = true;
+
+      // Also push compressed hash asynchronously if supported (keeps URL shorter!)
+      try {
+        const comp = await encodeCompact(state);
+        if (comp.startsWith("BJ2:") && comp.length <= MAX_HASH_LEN) {
+          history.replaceState(null, "", "#bj=" + comp);
+          env.hashOk = true;
+        }
+      } catch (_) {}
+
+      setTimeout(() => setSavePill("idle"), 160);
+    }
+
+    function touchAndSave() {
+      state.updatedAt = Date.now();
+      setSavePill("saving");
+      // Immediate sync mirror for crash/close resilience
+      if (env.lsOk) {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+      updateUrlHashSync(state);
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => { persistNow(); }, 180);
+    }
+
+    async function requestPersistence() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          const already = await navigator.storage.persisted();
+          if (already) { env.persistGranted = true; return; }
+          env.persistGranted = await navigator.storage.persist();
+        }
+      } catch (_) {}
+    }
+
+    async function loadInitialData() {
+      probeLocalStorage();
+      await openIDB();
+      requestPersistence();
+
+      // Load prefs
+      let loadedPrefs = null;
+      if (env.lsOk) {
+        try { loadedPrefs = JSON.parse(localStorage.getItem(LS_PREFS_KEY) || "null"); } catch (_) {}
+      }
+      if (!loadedPrefs) loadedPrefs = await idbGet("prefs");
+      if (loadedPrefs && typeof loadedPrefs === "object") {
+        prefs = {
+          theme: loadedPrefs.theme === "dark" ? "dark" : "light",
+          hideStorageBanner: !!loadedPrefs.hideStorageBanner
+        };
+      }
+      applyTheme();
+
+      // Load archives
+      let loadedArch = null;
+      if (env.lsOk) {
+        try { loadedArch = JSON.parse(localStorage.getItem(LS_ARCH_KEY) || "null"); } catch (_) {}
+      }
+      if (!Array.isArray(loadedArch)) loadedArch = await idbGet("archives");
+      if (Array.isArray(loadedArch)) archives = loadedArch;
+
+      // Collect candidate game states across ALL layers
+      let lsState = null;
+      if (env.lsOk) {
+        try { lsState = sanitizeState(JSON.parse(localStorage.getItem(LS_KEY) || "null")); } catch (_) {}
+      }
+      const idbState = sanitizeState(await idbGet("state"));
+
+      let hashBjState = null;
+      let hashShareState = null;
+      const rawHash = String(location.hash || "");
+      if (rawHash.startsWith("#share=")) {
+        hashShareState = await decodeCodeString(rawHash);
+      } else if (rawHash.startsWith("#bj=")) {
+        hashBjState = await decodeCodeString(rawHash);
+      }
+
+      // Pick the freshest state among local/idb/bj-hash
+      const candidates = [lsState, idbState, hashBjState].filter(Boolean);
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        state = candidates[0];
+      } else {
+        state = defaultState(5, 5, 6);
+      }
+
+      // Ensure URL hash probe status is accurate
+      updateUrlHashSync(state);
+      updateEnvBanner();
+      setSavePill("idle");
+
+      // If opened via explicit #share=... link from Telegram
+      if (hashShareState) {
+        const hasLocalProgress = (state.clues.length > 0 || state.cards.some(c => c.guess || c.note || Object.keys(c.marks).length > 0));
+        if (!hasLocalProgress) {
+          state = hashShareState;
+          persistNow();
+          showToast("Партия загружена из ссылки!");
+        } else {
+          pendingIncoming = hashShareState;
+          const cluesCnt = hashShareState.clues.length;
+          const label = hashShareState.gameTitle ? `«${hashShareState.gameTitle}»` : "без названия";
+          $("incomingInfo").textContent = `Партия ${label}: ${hashShareState.cards.length} карт, ${cluesCnt} подсказок (${formatTime(hashShareState.updatedAt)}).`;
+          openModal("incomingModal");
+        }
+      }
+    }
+
+    function updateEnvBanner() {
+      const banner = $("envBanner");
+      const showWarn = (!env.isHttps || env.inIframe || (!env.idbOk && !env.lsOk)) && !prefs.hideStorageBanner;
+      if (!showWarn) {
+        banner.classList.add("hidden");
+        return;
+      }
+      if (!env.idbOk && !env.lsOk) {
+        $("envBannerTitle").textContent = "Хранилище заблокировано";
+        $("envBannerText").textContent = "Браузер запретил запись. Данные дублируются в ссылку — обязательно копируйте код в Telegram перед закрытием!";
+      } else if (env.inIframe) {
+        $("envBannerTitle").textContent = "Встроенный просмотр";
+        $("envBannerText").textContent = "Во встроенном окне Chrome может очищать данные. Сохраняйте код партии или откройте файл напрямую по HTTPS.";
+      } else {
+        $("envBannerTitle").textContent = "Локальный файл";
+        $("envBannerText").textContent = "При закрытии Chrome данные локального файла (file:// или content://) могут слететь. Страница дублирует их в ссылку, а для надёжного сохранения сохраните код в Telegram или откройте HTTPS-версию.";
+      }
+      banner.classList.remove("hidden");
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", prefs.theme);
+      $("btnTheme").textContent = prefs.theme === "dark" ? "☀️" : "🌙";
+      $("metaThemeColor").setAttribute("content", prefs.theme === "dark" ? "#11151E" : "#D96B27");
+    }
+
+    // ---------- Archive Snapshots ----------
+    function archiveCurrentGame(labelPrefix = "") {
+      const title = (state.gameTitle || labelPrefix || "Партия").trim();
+      const snap = {
+        id: uid("arc"),
+        title,
+        savedAt: Date.now(),
+        cardsCount: state.cards.length,
+        cluesCount: state.clues.length,
+        guessedCount: state.cards.filter(c => c.guess).length,
+        data: JSON.parse(JSON.stringify(state))
+      };
+      archives.unshift(snap);
+      if (archives.length > 15) archives = archives.slice(0, 15);
+      saveArchives();
+    }
+
+    // ---------- Pattern Word Matcher ----------
+    function extractMatches(pattern, wordsRaw) {
+      const p = String(pattern || "").toUpperCase().replace(/[^А-ЯЁ_*]/g, "");
+      if (!p || !p.includes("_")) return { words: [], letters: [] };
+      const tokens = String(wordsRaw || "").toUpperCase().split(/[\s,;./!?]+/).filter(Boolean);
+      const validWords = [];
+      const letterSet = new Set();
+      const minePositions = [];
+      for (let i = 0; i < p.length; i++) if (p[i] === "_") minePositions.push(i);
+
+      for (const w of tokens) {
+        const clean = w.replace(/[^А-ЯЁ]/g, "");
+        if (clean.length !== p.length) continue;
+        let ok = true;
+        for (let i = 0; i < p.length; i++) {
+          if (p[i] === "_" || p[i] === "*") continue;
+          if (p[i] !== clean[i]) { ok = false; break; }
+        }
+        if (ok) {
+          validWords.push(clean);
+          for (const pos of minePositions) {
+            if (ALPHABET.includes(clean[pos])) letterSet.add(clean[pos]);
+          }
+        }
+      }
+      return { words: validWords, letters: Array.from(letterSet) };
+    }
+
+    // ---------- Rendering Helpers ----------
+    function renderPatternTiles(pattern, small = false) {
+      const chars = String(pattern || "").toUpperCase().replace(/[^А-ЯЁ_*]/g, "").split("");
+      if (!chars.length) {
+        return `<span class="muted">Введите шаблон, например _ИЛА</span>`;
+      }
+      return chars.map((ch, idx) => {
+        const cls = ch === "_" ? "mine" : (ch === "*" ? "joker" : "");
+        const disp = ch === "_" ? "?" : (ch === "*" ? "★" : escapeHtml(ch));
+        if (small) {
+          return `<span class="tile-sm-wrap"><span class="tile-sm-num">${idx + 1}</span><span class="tile-sm ${cls}">${disp}</span></span>`;
+        }
+        return `<div class="tile-wrap"><div class="tile-num">${idx + 1}</div><div class="tile-box ${cls}">${disp}</div></div>`;
+      }).join("");
+    }
+
+    function renderClueCard(clue, showCardBadge = true) {
+      const card = state.cards.find(c => c.id === clue.cardId);
+      const chipBadge = clue.chip === "green"
+        ? `<span class="chip green" style="padding:2px 8px;font-size:11px;">Зелёная</span>`
+        : (clue.chip === "red"
+          ? `<span class="chip red" style="padding:2px 8px;font-size:11px;">Красная</span>`
+          : `<span class="chip" style="padding:2px 8px;font-size:11px;">Без фишки</span>`);
+      const cardBadge = (showCardBadge && card)
+        ? `<span class="chip accent" style="padding:2px 8px;font-size:11px;">Карта ${escapeHtml(card.label)}</span>`
+        : "";
+      const authorTxt = clue.author ? `<span class="muted">от ${escapeHtml(clue.author)}</span>` : "";
+
+      const match = extractMatches(clue.pattern, clue.words);
+      let matchHtml = "";
+      if (match.letters.length && card) {
+        matchHtml = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;">
+          <span class="muted" style="font-size:11.5px;">В <strong>_</strong> подходят:</span>
+          ${match.letters.map(l => `<span class="chip cand" style="padding:2px 7px;font-size:12px;">${l}</span>`).join("")}
+          <button class="btn btn-sm" data-apply-letters="${escapeHtml(match.letters.join(""))}" data-apply-card="${escapeHtml(card.id)}">+ В кандидаты</button>
+        </div>`;
+      }
+
+      return `
+        <div class="clue-item">
+          <div class="clue-top">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${cardBadge}
+              ${chipBadge}
+              ${authorTxt}
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-sm" data-edit-clue="${escapeHtml(clue.id)}" title="Изменить">✎</button>
+              <button class="btn btn-sm btn-danger" data-del-clue="${escapeHtml(clue.id)}" title="Удалить">✕</button>
+            </div>
+          </div>
+          <div class="clue-tiles">${renderPatternTiles(clue.pattern, true)}</div>
+          ${clue.words ? `<div class="clue-words"><span class="muted">Слова:</span> ${escapeHtml(clue.words)}</div>` : ""}
+          ${matchHtml}
+        </div>
+      `;
+    }
+
+    // ---------- Render Tabs ----------
+    function renderAll() {
+      renderCardsTab();
+      renderCluesTab();
+      renderFinalTab();
+    }
+
+    function renderCardsTab() {
+      const strip = $("slotsStrip");
+      strip.innerHTML = state.cards.map((c, idx) => {
+        const candCount = ALPHABET.filter(ch => c.marks[ch] === 1).length;
+        const activeCls = idx === state.activeCard ? "active" : "";
+        const confCls = c.confirmed ? "confirmed" : "";
+        return `
+          <div class="slot-card ${activeCls} ${confCls}" data-slot="${idx}">
+            ${c.confirmed ? `<span class="slot-badge">✓</span>` : ""}
+            <span class="slot-label">${c.isBonus ? "БОНУС" : "КАРТА"} ${escapeHtml(c.label)}</span>
+            <span class="slot-letter ${c.guess ? "" : "empty"}">${c.guess ? escapeHtml(c.guess) : "?"}</span>
+            ${!c.guess && candCount > 0 ? `<span class="slot-cand-count">?${candCount}</span>` : ""}
+          </div>
+        `;
+      }).join("") + `<button class="slot-add" id="btnAddBonusCard" title="Добавить бонусную карту">+<span>бонус</span></button>`;
+
+      const card = state.cards[state.activeCard];
+      const guessTile = $("activeGuessTile");
+      guessTile.textContent = card.guess || "?";
+      guessTile.classList.toggle("confirmed", card.confirmed);
+
+      $("activeCardTitle").textContent = (card.isBonus ? "Бонусная карта " : "Карта ") + card.label;
+      $("activeCardSub").textContent = card.confirmed
+        ? `Подтверждена буква «${card.guess}»`
+        : (card.guess ? `Рабочий вариант «${card.guess}»` : "Отметьте кандидатов или выберите букву");
+
+      const confBtn = $("btnConfirmCard");
+      confBtn.textContent = card.confirmed ? "✓ Снять отметку" : "✓ Угадана";
+      confBtn.classList.toggle("btn-green", card.confirmed);
+
+      $("btnDeleteBonus").classList.toggle("hidden", !card.isBonus);
+
+      // Candidates chips
+      const cands = ALPHABET.filter(ch => card.marks[ch] === 1);
+      const excls = ALPHABET.filter(ch => card.marks[ch] === 2);
+      $("alphaStats").textContent = `?${cands.length} · ×${excls.length}`;
+
+      const chipsBox = $("candidateChips");
+      if (cands.length === 0) {
+        chipsBox.innerHTML = `<span class="muted">Пока нет кандидатов — тапните по букве ниже 1 раз.</span>`;
+      } else {
+        chipsBox.innerHTML = cands.map(ch => `
+          <button class="chip cand ${card.guess === ch ? "selected" : ""}" data-pick-cand="${ch}">
+            ${ch}${card.guess === ch ? " ✓" : ""}
+          </button>
+        `).join("");
+      }
+
+      // Alphabet Grid
+      $("alphaGrid").innerHTML = ALPHABET.map(ch => {
+        const m = card.marks[ch] || 0;
+        const cls = m === 1 ? "cand" : (m === 2 ? "excl" : "");
+        const gCls = card.guess === ch ? "guessed" : "";
+        return `<button class="alpha-key ${cls} ${gCls}" data-alpha="${ch}">${ch}</button>`;
+      }).join("");
+
+      // Notes (only overwrite if not focused to avoid cursor jumps)
+      const noteEl = $("cardNoteInput");
+      if (document.activeElement !== noteEl) noteEl.value = card.note || "";
+
+      // Card clues
+      $("cardCluesTitle").textContent = `Подсказки для карты ${card.label}`;
+      const list = state.clues.filter(q => q.cardId === card.id);
+      $("cardCluesList").innerHTML = list.length
+        ? list.map(q => renderClueCard(q, false)).join("")
+        : `<div class="clue-empty">Для этой карты пока нет подсказок.</div>`;
+    }
+
+    function renderCluesTab() {
+      $("greenChipVal").textContent = state.chips.green;
+      $("redChipVal").textContent = state.chips.red;
+
+      // Card select dropdown
+      const sel = $("clueCardSelect");
+      const prevVal = sel.value;
+      sel.innerHTML = state.cards.map(c =>
+        `<option value="${escapeHtml(c.id)}">${c.isBonus ? "Бонус" : "Карта"} ${escapeHtml(c.label)}${c.guess ? " (" + escapeHtml(c.guess) + ")" : ""}</option>`
+      ).join("") + `<option value="">Без привязки к карте</option>`;
+      if (editingClueId) {
+        const q = state.clues.find(x => x.id === editingClueId);
+        if (q) sel.value = q.cardId || "";
+      } else if (prevVal && (state.cards.some(c => c.id === prevVal) || prevVal === "")) {
+        sel.value = prevVal;
+      } else {
+        sel.value = state.cards[state.activeCard]?.id || "";
+      }
+
+      renderPatternPreviewAndExtract();
+
+      $("clueCountLabel").textContent = `${state.clues.length} шт.`;
+      $("allCluesList").innerHTML = state.clues.length
+        ? state.clues.map(q => renderClueCard(q, true)).join("")
+        : `<div class="clue-empty">История пуста — добавьте первую подсказку сверху.</div>`;
+    }
+
+    function renderPatternPreviewAndExtract() {
+      const pat = $("cluePatternInput").value.toUpperCase();
+      $("patternPreview").innerHTML = renderPatternTiles(pat, false);
+      const wordsRaw = $("clueWordsInput").value;
+      const box = $("clueExtractBox");
+      const match = extractMatches(pat, wordsRaw);
+      if (match.letters.length) {
+        const cardId = $("clueCardSelect").value;
+        const card = state.cards.find(c => c.id === cardId);
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 10px;border-radius:10px;background:var(--amber-soft);border:1px solid rgba(201,122,0,0.35);">
+            <span style="font-size:12px;">Подходят в <strong>_</strong>: <strong>${match.letters.join(", ")}</strong></span>
+            ${card ? `<button type="button" class="btn btn-sm btn-primary" id="btnApplyExtractedNow">+ На карту ${escapeHtml(card.label)}</button>` : ""}
+          </div>
+        `;
+        const applyBtn = $("btnApplyExtractedNow");
+        if (applyBtn && card) {
+          applyBtn.onclick = () => applyLettersToCard(card.id, match.letters);
+        }
+      } else {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+      }
+    }
+
+    function applyLettersToCard(cardId, letters) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card) return;
+      let added = 0;
+      for (const l of letters) {
+        if (ALPHABET.includes(l) && card.marks[l] !== 1) {
+          card.marks[l] = 1;
+          added++;
+        }
+      }
+      touchAndSave();
+      renderCardsTab();
+      showToast(added > 0 ? `Добавлено кандидатов на карту ${card.label}: ${added}` : "Эти буквы уже в кандидатах");
+      buzz(12);
+    }
+
+    function getAllFinalTokens() {
+      const list = state.cards.map(c => ({
+        id: "card:" + c.id,
+        cardId: c.id,
+        char: c.guess || "?",
+        src: (c.isBonus ? "Б" : "") + c.label,
+        isConfirmed: c.confirmed,
+        isJoker: false,
+        isExtra: false,
+        isUnknown: !c.guess
+      }));
+      for (const ex of state.final.extras) {
+        list.push({
+          id: "extra:" + ex.id,
+          extraId: ex.id,
+          char: ex.isJoker ? "★" : (ex.char || "?"),
+          src: ex.isJoker ? "джокер" : "бонус",
+          isConfirmed: false,
+          isJoker: ex.isJoker,
+          isExtra: true,
+          isUnknown: false
+        });
+      }
+      return list;
+    }
+
+    function renderFinalTab() {
+      const all = getAllFinalTokens();
+      const map = new Map(all.map(t => [t.id, t]));
+      state.final.placed = state.final.placed.filter(id => map.has(id));
+      const placedSet = new Set(state.final.placed);
+
+      // Maintain shuffle order
+      poolOrderIds = poolOrderIds.filter(id => map.has(id) && !placedSet.has(id));
+      for (const t of all) {
+        if (!placedSet.has(t.id) && !poolOrderIds.includes(t.id)) poolOrderIds.push(t.id);
+      }
+
+      const placedTokens = state.final.placed.map(id => map.get(id)).filter(Boolean);
+      const poolTokens = poolOrderIds.map(id => map.get(id)).filter(Boolean);
+
+      $("finalWordLen").textContent = `${placedTokens.length} букв`;
+
+      $("finalPlacedBoard").innerHTML = placedTokens.length
+        ? placedTokens.map((t, i) => `
+            <button class="anagram-tile ${t.isJoker ? "joker" : ""} ${t.isConfirmed ? "confirmed" : ""} ${t.isExtra && !t.isJoker ? "extra" : ""} ${t.isUnknown ? "unknown" : ""}" data-unplace="${i}">
+              <span class="ch">${escapeHtml(t.char)}</span>
+              <span class="src">${escapeHtml(t.src)}</span>
+            </button>
+          `).join("")
+        : `<span class="muted">Нажимайте на буквы ниже, чтобы сложить слово</span>`;
+
+      $("finalPoolBoard").innerHTML = poolTokens.length
+        ? poolTokens.map(t => `
+            <button class="anagram-tile ${t.isJoker ? "joker" : ""} ${t.isConfirmed ? "confirmed" : ""} ${t.isExtra && !t.isJoker ? "extra" : ""} ${t.isUnknown ? "unknown" : ""}" data-place="${escapeHtml(t.id)}">
+              ${t.isExtra ? `<span class="tile-rm" data-rm-extra="${escapeHtml(t.extraId)}" title="Удалить">×</span>` : ""}
+              <span class="ch">${escapeHtml(t.char)}</span>
+              <span class="src">${escapeHtml(t.src)}</span>
+            </button>
+          `).join("")
+        : `<span class="muted">Все буквы выложены!</span>`;
+
+      $("savedWordsCount").textContent = `${state.final.savedWords.length}`;
+      $("savedWordsList").innerHTML = state.final.savedWords.length
+        ? state.final.savedWords.map((w, idx) => `
+            <div class="saved-word-row">
+              <span>${escapeHtml(w)}</span>
+              <button class="btn btn-sm btn-danger" data-del-word="${idx}">✕</button>
+            </div>
+          `).join("")
+        : `<div class="clue-empty">Здесь появятся ваши варианты финального слова.</div>`;
+    }
+
+    // ---------- Modals ----------
+    function openModal(id) {
+      $(id).classList.add("open");
+    }
+    function closeModal(id) {
+      $(id).classList.remove("open");
+    }
+
+    async function openShareModal() {
+      openModal("shareModal");
+      // Populate diagnostics
+      const diag = [
+        ["Протокол", env.isHttps ? "HTTPS ✓" : (env.protocol.replace(":", "") || "loc"), env.isHttps ? "ok-txt" : "warn-txt"],
+        ["IndexedDB", env.idbOk ? "Работает" : "Недоступна", env.idbOk ? "ok-txt" : "bad-txt"],
+        ["localStorage", env.lsOk ? "Работает" : "Заблокир.", env.lsOk ? "ok-txt" : "bad-txt"],
+        ["URL-хэш #bj", env.hashOk ? "Активен" : "Недоступен", env.hashOk ? "ok-txt" : "warn-txt"],
+        ["Режим окна", env.isStandalone ? "PWA-окно" : (env.inIframe ? "Внутри фрейма" : "Браузер"), env.inIframe ? "warn-txt" : "ok-txt"],
+        ["Защита квоты", env.persistGranted ? "Включена" : "Обычная", env.persistGranted ? "ok-txt" : "muted"]
+      ];
+      $("storageDiagGrid").innerHTML = diag.map(([k, v, cls]) =>
+        `<div class="diag-item"><span>${k}</span><span class="${cls}">${v}</span></div>`
+      ).join("");
+
+      $("storageDiagHint").textContent = env.isHttps && !env.inIframe
+        ? "Данные надёжно сохраняются в браузере и не должны слетать после закрытия Chrome."
+        : "Сейчас файл открыт не по HTTPS (или во встроенном окне). Chrome может удалять память при закрытии — сохраняйте код в Telegram «Избранное».";
+
+      // Generate compact code
+      const code = await encodeCompact(state);
+      $("shareCodePreview").textContent = code;
+      $("shareCodePreview").dataset.code = code;
+
+      // Show link buttons when running on http/https
+      const showLinkBtns = env.protocol === "http:" || env.protocol === "https:";
+      $("btnCopyStateLink").classList.toggle("hidden", !showLinkBtns);
+      $("btnShareCleanLink").classList.toggle("hidden", !showLinkBtns);
+
+      renderArchiveList();
+    }
+
+    function renderArchiveList() {
+      const box = $("archiveList");
+      if (!archives.length) {
+        box.innerHTML = `<p class="muted" style="margin:0;">Архив пуст.</p>`;
+        return;
+      }
+      box.innerHTML = archives.map(a => `
+        <div class="archive-item">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(a.title)}</div>
+            <div class="muted" style="font-size:11px;">${formatTime(a.savedAt)} · ${a.cardsCount} карт · ${a.cluesCount} подск.</div>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-sm btn-primary" data-load-arc="${escapeHtml(a.id)}">Открыть</button>
+            <button class="btn btn-sm btn-danger" data-del-arc="${escapeHtml(a.id)}">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openPickLetterModal(title, candidates, allowClear, callback) {
+      $("pickLetterTitle").textContent = title;
+      pickLetterCallback = callback;
+      $("btnPickLetterClear").classList.toggle("hidden", !allowClear);
+
+      const cBox = $("pickLetterCandidates");
+      if (candidates && candidates.length) {
+        cBox.innerHTML = `<div class="field-label">Кандидаты с этой карты:</div><div class="chips-wrap">${
+          candidates.map(ch => `<button class="chip cand" data-pick-modal="${ch}">${ch}</button>`).join("")
+        }</div>`;
+      } else {
+        cBox.innerHTML = "";
+      }
+
+      $("pickLetterGrid").innerHTML = ALPHABET.map(ch => {
+        const isC = candidates && candidates.includes(ch);
+        return `<button class="alpha-key ${isC ? "cand" : ""}" data-pick-modal="${ch}">${ch}</button>`;
+      }).join("");
+      openModal("pickLetterModal");
+    }
+
+    // ---------- Event Wiring ----------
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      $("tab-" + tabName).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (tabName === "clues") renderCluesTab();
+      if (tabName === "final") renderFinalTab();
+    }
+
+    function setClueChipChoice(val) {
+      clueChipChoice = val;
+      document.querySelectorAll("#clueChipSelector .seg-btn").forEach(b => {
+        b.classList.remove("active-green", "active-red", "active-none");
+        if (b.dataset.val === val) {
+          b.classList.add(val === "green" ? "active-green" : (val === "red" ? "active-red" : "active-none"));
+        }
+      });
+    }
+
+    function resetClueForm() {
+      editingClueId = null;
+      $("clueFormTitle").textContent = "Новая подсказка";
+      $("btnSaveClue").textContent = "Добавить подсказку";
+      $("btnCancelEditClue").classList.add("hidden");
+      $("cluePatternInput").value = "";
+      $("clueWordsInput").value = "";
+      $("clueAuthorInput").value = "";
+      $("clueCardSelect").value = state.cards[state.activeCard]?.id || "";
+      setClueChipChoice("green");
+      renderPatternPreviewAndExtract();
+    }
+
+    function bindEvents() {
+      // Bottom Nav
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.addEventListener("click", () => { switchTab(b.dataset.tab); buzz(6); });
+      });
+
+      // Header buttons
+      $("savePill").addEventListener("click", openShareModal);
+      $("btnShare").addEventListener("click", openShareModal);
+      $("btnBannerSave").addEventListener("click", openShareModal);
+      $("btnBannerHide").addEventListener("click", () => {
+        prefs.hideStorageBanner = true;
+        savePrefs();
+        updateEnvBanner();
+      });
+
+      $("btnTheme").addEventListener("click", () => {
+        prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+        applyTheme();
+        savePrefs();
+      });
+
+      $("btnWake").addEventListener("click", async () => {
+        if (!("wakeLock" in navigator)) {
+          showToast("Не гасить экран не поддерживается в этом браузере");
+          return;
+        }
+        if (wakeLock) {
+          try { await wakeLock.release(); } catch (_) {}
+          wakeLock = null;
+          $("btnWake").classList.remove("active");
+          showToast("Обычный режим экрана");
+        } else {
+          try {
+            wakeLock = await navigator.wakeLock.request("screen");
+            $("btnWake").classList.add("active");
+            wakeLock.addEventListener("release", () => {
+              wakeLock = null;
+              $("btnWake").classList.remove("active");
+            });
+            showToast("Экран не будет гаснуть");
+          } catch (_) {
+            showToast("Браузер не разрешил удержание экрана");
+          }
+        }
+      });
+
+      $("btnNewGame").addEventListener("click", () => {
+        $("newGameTitle").value = "";
+        $("newGreenChips").value = "5";
+        $("newRedChips").value = "6";
+        openModal("newGameModal");
+      });
+
+      // Modal close buttons & backdrop clicks
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(bd => {
+        bd.addEventListener("click", (e) => {
+          if (e.target === bd) bd.classList.remove("open");
+        });
+      });
+
+      // Cards Tab delegation
+      $("slotsStrip").addEventListener("click", (e) => {
+        const slotEl = e.target.closest("[data-slot]");
+        if (slotEl) {
+          state.activeCard = Number(slotEl.dataset.slot);
+          touchAndSave();
+          renderCardsTab();
+          buzz(6);
+          return;
+        }
+        if (e.target.closest("#btnAddBonusCard")) {
+          const bonusNum = state.cards.filter(c => c.isBonus).length + 1;
+          state.cards.push({ id: uid("cb"), label: "Б" + bonusNum, isBonus: true, guess: "", confirmed: false, note: "", marks: {} });
+          state.activeCard = state.cards.length - 1;
+          touchAndSave();
+          renderAll();
+          showToast(`Добавлена бонусная карта Б${bonusNum}`);
+          buzz(12);
+        }
+      });
+
+      $("alphaGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-alpha]");
+        if (!btn) return;
+        const ch = btn.dataset.alpha;
+        const card = state.cards[state.activeCard];
+        const cur = card.marks[ch] || 0;
+        const next = (cur + 1) % 3; // 0 -> 1(cand) -> 2(excl) -> 0
+        if (next === 0) delete card.marks[ch];
+        else card.marks[ch] = next;
+        if (next === 2 && card.guess === ch && !card.confirmed) card.guess = "";
+        touchAndSave();
+        renderCardsTab();
+        buzz(8);
+      });
+
+      $("candidateChips").addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-pick-cand]");
+        if (!chip) return;
+        const ch = chip.dataset.pickCand;
+        const card = state.cards[state.activeCard];
+        if (card.guess === ch) {
+          card.guess = "";
+          card.confirmed = false;
+        } else {
+          card.guess = ch;
+        }
+        touchAndSave();
+        renderAll();
+        buzz(10);
+      });
+
+      $("activeGuessTile").style.cursor = "pointer";
+      $("activeGuessTile").title = "Нажмите, чтобы выбрать или убрать букву";
+      $("activeGuessTile").addEventListener("click", () => {
+        const card = state.cards[state.activeCard];
+        const cands = ALPHABET.filter(ch => card.marks[ch] === 1);
+        openPickLetterModal(`Буква для карты ${card.label}`, cands, !!card.guess, (ch) => {
+          card.guess = ch;
+          if (!ch) card.confirmed = false;
+          else card.marks[ch] = 1;
+          touchAndSave();
+          renderAll();
+        });
+      });
+
+      $("btnConfirmCard").addEventListener("click", () => {
+        const card = state.cards[state.activeCard];
+        if (card.confirmed) {
+          card.confirmed = false;
+          touchAndSave();
+          renderAll();
+          return;
+        }
+        if (card.guess) {
+          card.confirmed = true;
+          touchAndSave();
+          renderAll();
+          showToast(`Карта ${card.label}: «${card.guess}»`);
+          buzz(15);
+        } else {
+          const cands = ALPHABET.filter(ch => card.marks[ch] === 1);
+          openPickLetterModal(`Буква для карты ${card.label}`, cands, false, (ch) => {
+            card.guess = ch;
+            card.confirmed = true;
+            card.marks[ch] = 1;
+            touchAndSave();
+            renderAll();
+            showToast(`Карта ${card.label}: «${ch}»`);
+          });
+        }
+      });
+
+      $("btnDeleteBonus").addEventListener("click", () => {
+        const card = state.cards[state.activeCard];
+        if (!card.isBonus) return;
+        state.cards.splice(state.activeCard, 1);
+        state.activeCard = Math.max(0, state.activeCard - 1);
+        touchAndSave();
+        renderAll();
+        showToast("Бонусная карта удалена");
+      });
+
+      $("btnClearCardMarks").addEventListener("click", () => {
+        const card = state.cards[state.activeCard];
+        card.marks = {};
+        if (!card.confirmed) card.guess = "";
+        touchAndSave();
+        renderCardsTab();
+        showToast("Сетка карты очищена");
+      });
+
+      $("cardNoteInput").addEventListener("input", (e) => {
+        state.cards[state.activeCard].note = e.target.value;
+        touchAndSave();
+      });
+
+      $("btnQuickAddClue").addEventListener("click", () => {
+        resetClueForm();
+        $("clueCardSelect").value = state.cards[state.activeCard].id;
+        switchTab("clues");
+        setTimeout(() => $("cluePatternInput").focus(), 100);
+      });
+
+      // Clues Tab
+      document.querySelectorAll("[data-chip]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.chip;
+          const d = Number(btn.dataset.delta);
+          state.chips[k] = Math.max(0, state.chips[k] + d);
+          touchAndSave();
+          renderCluesTab();
+          buzz(8);
+        });
+      });
+
+      $("cluePatternInput").addEventListener("input", (e) => {
+        const cleaned = e.target.value.toUpperCase().replace(/[^А-ЯЁ_*]/g, "");
+        if (cleaned !== e.target.value) e.target.value = cleaned;
+        renderPatternPreviewAndExtract();
+      });
+      $("clueWordsInput").addEventListener("input", renderPatternPreviewAndExtract);
+      $("clueCardSelect").addEventListener("change", renderPatternPreviewAndExtract);
+
+      $("btnInsertMine").addEventListener("click", () => {
+        $("cluePatternInput").value += "_";
+        renderPatternPreviewAndExtract();
+        $("cluePatternInput").focus();
+      });
+      $("btnInsertJoker").addEventListener("click", () => {
+        $("cluePatternInput").value += "*";
+        renderPatternPreviewAndExtract();
+        $("cluePatternInput").focus();
+      });
+      $("btnPatternBack").addEventListener("click", () => {
+        const v = $("cluePatternInput").value;
+        $("cluePatternInput").value = v.slice(0, -1);
+        renderPatternPreviewAndExtract();
+      });
+      $("btnPatternClear").addEventListener("click", () => {
+        $("cluePatternInput").value = "";
+        renderPatternPreviewAndExtract();
+      });
+
+      document.querySelectorAll("#clueChipSelector .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => setClueChipChoice(btn.dataset.val));
+      });
+
+      $("btnCancelEditClue").addEventListener("click", resetClueForm);
+
+      $("btnSaveClue").addEventListener("click", () => {
+        const pattern = $("cluePatternInput").value.toUpperCase().replace(/[^А-ЯЁ_*]/g, "");
+        if (!pattern) {
+          showToast("Введите шаблон слова (например _ИЛА)");
+          return;
+        }
+        const words = $("clueWordsInput").value.trim();
+        const author = $("clueAuthorInput").value.trim();
+        const cardId = $("clueCardSelect").value;
+
+        if (editingClueId) {
+          const idx = state.clues.findIndex(q => q.id === editingClueId);
+          if (idx >= 0) {
+            state.clues[idx] = { ...state.clues[idx], pattern, words, author, cardId, chip: clueChipChoice };
+            showToast("Подсказка обновлена");
+          }
+        } else {
+          state.clues.unshift({
+            id: uid("cl"),
+            pattern,
+            cardId,
+            words,
+            chip: clueChipChoice,
+            author,
+            ts: Date.now()
+          });
+          if (clueChipChoice === "green" && state.chips.green > 0) state.chips.green--;
+          if (clueChipChoice === "red" && state.chips.red > 0) state.chips.red--;
+          showToast("Подсказка сохранена");
+        }
+        resetClueForm();
+        touchAndSave();
+        renderAll();
+        buzz(12);
+      });
+
+      // Delegate edit/del/apply on BOTH clue lists
+      ["allCluesList", "cardCluesList"].forEach(listId => {
+        $(listId).addEventListener("click", (e) => {
+          const delBtn = e.target.closest("[data-del-clue]");
+          if (delBtn) {
+            const id = delBtn.dataset.delClue;
+            state.clues = state.clues.filter(q => q.id !== id);
+            touchAndSave();
+            renderAll();
+            showToast("Подсказка удалена");
+            return;
+          }
+          const editBtn = e.target.closest("[data-edit-clue]");
+          if (editBtn) {
+            const q = state.clues.find(x => x.id === editBtn.dataset.editClue);
+            if (!q) return;
+            editingClueId = q.id;
+            $("clueFormTitle").textContent = "Редактирование подсказки";
+            $("btnSaveClue").textContent = "Сохранить изменения";
+            $("btnCancelEditClue").classList.remove("hidden");
+            $("cluePatternInput").value = q.pattern;
+            $("clueWordsInput").value = q.words;
+            $("clueAuthorInput").value = q.author;
+            setClueChipChoice(q.chip);
+            switchTab("clues");
+            $("clueCardSelect").value = q.cardId || "";
+            renderPatternPreviewAndExtract();
+            return;
+          }
+          const applyBtn = e.target.closest("[data-apply-letters]");
+          if (applyBtn) {
+            const letters = applyBtn.dataset.applyLetters.split("");
+            applyLettersToCard(applyBtn.dataset.applyCard, letters);
+          }
+        });
+      });
+
+      // Final Tab
+      $("finalPoolBoard").addEventListener("click", (e) => {
+        const rmBtn = e.target.closest("[data-rm-extra]");
+        if (rmBtn) {
+          e.stopPropagation();
+          const exId = rmBtn.dataset.rmExtra;
+          state.final.extras = state.final.extras.filter(x => x.id !== exId);
+          state.final.placed = state.final.placed.filter(pid => pid !== "extra:" + exId);
+          touchAndSave();
+          renderFinalTab();
+          showToast("Лишняя фишка удалена");
+          return;
+        }
+        const btn = e.target.closest("[data-place]");
+        if (!btn) return;
+        const id = btn.dataset.place;
+        if (id.startsWith("card:")) {
+          const cid = id.slice(5);
+          const card = state.cards.find(c => c.id === cid);
+          if (card && !card.guess) {
+            const cands = ALPHABET.filter(ch => card.marks[ch] === 1);
+            openPickLetterModal(`Какую букву примерить на карту ${card.label}?`, cands, false, (ch) => {
+              card.guess = ch;
+              state.final.placed.push(id);
+              touchAndSave();
+              renderAll();
+            });
+            return;
+          }
+        }
+        state.final.placed.push(id);
+        touchAndSave();
+        renderFinalTab();
+        buzz(8);
+      });
+
+      $("finalPlacedBoard").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-unplace]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.unplace);
+        state.final.placed.splice(idx, 1);
+        touchAndSave();
+        renderFinalTab();
+        buzz(8);
+      });
+
+      $("btnClearFinalBoard").addEventListener("click", () => {
+        state.final.placed = [];
+        touchAndSave();
+        renderFinalTab();
+      });
+
+      $("btnShufflePool").addEventListener("click", () => {
+        for (let i = poolOrderIds.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [poolOrderIds[i], poolOrderIds[j]] = [poolOrderIds[j], poolOrderIds[i]];
+        }
+        renderFinalTab();
+        buzz(10);
+      });
+
+      $("btnAddJokerExtra").addEventListener("click", () => {
+        state.final.extras.push({ id: uid("ex"), char: "*", isJoker: true });
+        touchAndSave();
+        renderFinalTab();
+        showToast("Добавлен джокер ★");
+      });
+
+      $("btnAddBonusExtra").addEventListener("click", () => {
+        openPickLetterModal("Добавить бонусную букву в финал", [], false, (ch) => {
+          state.final.extras.push({ id: uid("ex"), char: ch, isJoker: false });
+          touchAndSave();
+          renderFinalTab();
+          showToast(`Добавлена буква ${ch}`);
+        });
+      });
+
+      $("btnSaveFinalWord").addEventListener("click", () => {
+        const all = new Map(getAllFinalTokens().map(t => [t.id, t]));
+        const word = state.final.placed.map(id => all.get(id)?.char || "").join("");
+        if (!word) {
+          showToast("Сначала выложите буквы");
+          return;
+        }
+        if (!state.final.savedWords.includes(word)) {
+          state.final.savedWords.unshift(word);
+          touchAndSave();
+          renderFinalTab();
+          showToast(`Сохранён вариант: ${word}`);
+          buzz(14);
+        } else {
+          showToast("Такой вариант уже сохранён");
+        }
+      });
+
+      $("savedWordsList").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-del-word]");
+        if (!btn) return;
+        state.final.savedWords.splice(Number(btn.dataset.delWord), 1);
+        touchAndSave();
+        renderFinalTab();
+      });
+
+      // Pick Letter Modal clear button
+      $("btnPickLetterClear").addEventListener("click", () => {
+        closeModal("pickLetterModal");
+        if (pickLetterCallback) {
+          const cb = pickLetterCallback;
+          pickLetterCallback = null;
+          cb("");
+        }
+      });
+
+      // Pick Letter Modal delegation
+      $("pickLetterModal").addEventListener("click", (e) => {
+        const el = e.target.closest("[data-pick-modal]");
+        if (!el) return;
+        const ch = el.dataset.pickModal;
+        closeModal("pickLetterModal");
+        if (pickLetterCallback) {
+          const cb = pickLetterCallback;
+          pickLetterCallback = null;
+          cb(ch);
+        }
+      });
+
+      // New Game Modal
+      document.querySelectorAll("#newGameCountRow .seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          newGameCardCount = Number(btn.dataset.count);
+          document.querySelectorAll("#newGameCountRow .seg-btn").forEach(b => b.classList.remove("active-none"));
+          btn.classList.add("active-none");
+        });
+      });
+
+      $("btnConfirmNewGame").addEventListener("click", () => {
+        if ($("chkArchiveBeforeNew").checked) {
+          const hasData = state.clues.length > 0 || state.cards.some(c => c.guess || c.note || Object.keys(c.marks).length > 0);
+          if (hasData) archiveCurrentGame(state.gameTitle || `Партия ${formatTime(state.updatedAt)}`);
+        }
+        const g = parseInt($("newGreenChips").value, 10);
+        const r = parseInt($("newRedChips").value, 10);
+        state = defaultState(
+          newGameCardCount,
+          Number.isFinite(g) ? g : 5,
+          Number.isFinite(r) ? r : 6,
+          $("newGameTitle").value.trim()
+        );
+        poolOrderIds = [];
+        resetClueForm();
+        persistNow();
+        renderAll();
+        closeModal("newGameModal");
+        switchTab("cards");
+        showToast("Новая партия начата");
+        buzz(15);
+      });
+
+      // Share / Backup Modal actions
+      $("btnCopyCode").addEventListener("click", async () => {
+        const code = $("shareCodePreview").dataset.code || await encodeCompact(state);
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast("Код партии скопирован!");
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast("Код партии скопирован!");
+        }
+      });
+
+      $("btnShareTelegram").addEventListener("click", async () => {
+        const code = $("shareCodePreview").dataset.code || await encodeCompact(state);
+        const isHttp = env.protocol === "http:" || env.protocol === "https:";
+        const shareUrl = isHttp ? (location.origin + location.pathname + "#share=" + code) : "";
+        const shareTitle = "БуквоДжем — сохранение партии";
+        const shareText = isHttp
+          ? `Моя партия в «БуквоДжем» (${state.clues.length} подск.). Открой ссылку или вставь код в блокнот:`
+          : `Моя партия в «БуквоДжем» (${state.clues.length} подск.). Вставь этот код в блокнот:\n${code}`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share(isHttp ? { title: shareTitle, text: shareText, url: shareUrl } : { title: shareTitle, text: shareText });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        // Direct Telegram fallback
+        const tgUrl = isHttp
+          ? `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent("Моя партия в «БуквоДжем»")}`
+          : `https://t.me/share/url?url=${encodeURIComponent("https://example.invalid")}&text=${encodeURIComponent(shareText)}`;
+        if (isHttp) {
+          window.open(tgUrl, "_blank", "noopener");
+        } else {
+          try { await navigator.clipboard.writeText(shareText); } catch (_) {}
+          showToast("Сообщение скопировано — вставьте в Telegram!");
+        }
+      });
+
+      $("btnCopyStateLink").addEventListener("click", async () => {
+        const code = $("shareCodePreview").dataset.code || await encodeCompact(state);
+        const url = location.origin + location.pathname + "#share=" + code;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("Ссылка с партией скопирована!");
+        } catch (_) { showToast("Не удалось скопировать"); }
+      });
+
+      $("btnShareCleanLink").addEventListener("click", async () => {
+        const cleanUrl = location.origin + location.pathname;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "БуквоДжем — Блокнот", text: "Удобный блокнот для настольной игры «БуквоДжем»:", url: cleanUrl });
+            return;
+          } catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        window.open(`https://t.me/share/url?url=${encodeURIComponent(cleanUrl)}&text=${encodeURIComponent("Блокнот для «БуквоДжема»")}`, "_blank", "noopener");
+      });
+
+      $("btnPasteClipboard").addEventListener("click", async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          $("importCodeInput").value = text;
+        } catch (_) {
+          showToast("Вставьте вручную долгим нажатием");
+        }
+      });
+
+      $("btnImportCode").addEventListener("click", async () => {
+        const raw = $("importCodeInput").value;
+        const decoded = await decodeCodeString(raw);
+        if (!decoded) {
+          showToast("Не удалось распознать код или ссылку");
+          return;
+        }
+        archiveCurrentGame("До импорта");
+        state = decoded;
+        poolOrderIds = [];
+        resetClueForm();
+        persistNow();
+        renderAll();
+        $("importCodeInput").value = "";
+        closeModal("shareModal");
+        showToast(`Загружено: ${state.cards.length} карт, ${state.clues.length} подск.`);
+        buzz(18);
+      });
+
+      $("btnExportJson").addEventListener("click", () => {
+        const d = new Date();
+        const name = `bukvodjem-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast("Файл резервной копии скачан");
+      });
+
+      $("importJsonFile").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const decoded = await decodeCodeString(String(reader.result || ""));
+          if (!decoded) {
+            showToast("Файл не подходит");
+            return;
+          }
+          archiveCurrentGame("До импорта JSON");
+          state = decoded;
+          poolOrderIds = [];
+          resetClueForm();
+          persistNow();
+          renderAll();
+          closeModal("shareModal");
+          showToast("Партия загружена из файла!");
+        };
+        reader.readAsText(file, "utf-8");
+        e.target.value = "";
+      });
+
+      $("btnSaveArchive").addEventListener("click", () => {
+        archiveCurrentGame(state.gameTitle || `Снимок ${formatTime(Date.now())}`);
+        renderArchiveList();
+        showToast("Снимок сохранён в архив");
+      });
+
+      $("archiveList").addEventListener("click", (e) => {
+        const loadBtn = e.target.closest("[data-load-arc]");
+        if (loadBtn) {
+          const snap = archives.find(a => a.id === loadBtn.dataset.loadArc);
+          if (!snap) return;
+          const restored = sanitizeState(snap.data);
+          if (!restored) return;
+          state = restored;
+          poolOrderIds = [];
+          resetClueForm();
+          persistNow();
+          renderAll();
+          closeModal("shareModal");
+          showToast(`Открыто: ${snap.title}`);
+          return;
+        }
+        const delBtn = e.target.closest("[data-del-arc]");
+        if (delBtn) {
+          archives = archives.filter(a => a.id !== delBtn.dataset.delArc);
+          saveArchives();
+          renderArchiveList();
+        }
+      });
+
+      // Incoming #share= link actions
+      $("btnIncomingLoad").addEventListener("click", () => {
+        if (!pendingIncoming) return;
+        archiveCurrentGame("До открытия ссылки");
+        state = pendingIncoming;
+        pendingIncoming = null;
+        poolOrderIds = [];
+        resetClueForm();
+        persistNow();
+        renderAll();
+        closeModal("incomingModal");
+        showToast("Партия загружена!");
+      });
+      $("btnIncomingSkip").addEventListener("click", () => {
+        pendingIncoming = null;
+        updateUrlHashSync(state);
+        closeModal("incomingModal");
+      });
+
+      // Save reliably on mobile tab switch / close / background
+      document.addEventListener("visibilitychange", async () => {
+        if (document.visibilityState === "hidden") {
+          persistNow();
+        } else if (document.visibilityState === "visible" && wakeLock === null && $("btnWake").classList.contains("active")) {
+          try { wakeLock = await navigator.wakeLock.request("screen"); } catch (_) {}
+        }
+      });
+      window.addEventListener("pagehide", () => { persistNow(); });
+      window.addEventListener("beforeunload", () => {
+        if (env.lsOk) { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {} }
+        updateUrlHashSync(state);
+      });
+    }
+
+    // ---------- Register Service Worker (PWA Bundle only) ----------
+    if (IS_PWA_BUNDLE && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // ---------- Boot ----------
+    (async () => {
+      await loadInitialData();
+      bindEvents();
+      renderAll();
+    })();
+  })();
+  </script>
+</body>
+</html>

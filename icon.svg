@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="20" y="20" width="472" height="472" rx="110" fill="#1E293B"/>
+  <rect x="46" y="46" width="420" height="420" rx="88" fill="none" stroke="#D96B27" stroke-width="10" stroke-opacity="0.72"/>
+  <g transform="rotate(-6 256 266)">
+    <rect x="114" y="122" width="284" height="308" rx="44" fill="#0B1120" opacity="0.5"/>
+    <rect x="114" y="108" width="284" height="308" rx="44" fill="#FFFBF5" stroke="#E7D9C8" stroke-width="8"/>
+    <path d="M114 152 a44 44 0 0 1 44 -44 h196 a44 44 0 0 1 44 44 v26 h-284 z" fill="#D96B27"/>
+    <text x="256" y="346" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-weight="800" font-size="190" fill="#1E293B">Б</text>
+  </g>
+  <circle cx="398" cy="112" r="42" fill="#10B981" stroke="#FFFBF5" stroke-width="10"/>
+  <circle cx="114" cy="400" r="42" fill="#EF4444" stroke="#FFFBF5" stroke-width="10"/>
+</svg>
